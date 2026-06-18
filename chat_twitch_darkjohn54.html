@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Chat Twitch — darkjohn54</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    width: 400px;
+    min-height: 600px;
+    background: transparent;
+    font-family: 'Rajdhani', sans-serif;
+    overflow: hidden;
+  }
+
+  .widget {
+    width: 400px;
+    height: 600px;
+    background: rgba(8, 10, 15, 0.88);
+    border: 1px solid rgba(123,47,255,0.3);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .top-accent {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #7B2FFF 40%, #00F5FF 70%, transparent);
+    flex-shrink: 0;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(123,47,255,0.15);
+    flex-shrink: 0;
+  }
+  .header-dot {
+    width: 8px; height: 8px;
+    background: #9147FF;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #9147FF;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+  .header-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    flex: 1;
+  }
+  .header-channel {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #9147FF;
+    font-weight: 700;
+  }
+  .status-badge {
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .status-badge.connecting { background: rgba(255,165,0,0.15); color: rgba(255,165,0,0.8); border: 1px solid rgba(255,165,0,0.3); }
+  .status-badge.connected  { background: rgba(0,255,136,0.12); color: rgba(0,255,136,0.8); border: 1px solid rgba(0,255,136,0.3); }
+  .status-badge.error      { background: rgba(255,45,85,0.12); color: rgba(255,45,85,0.8);  border: 1px solid rgba(255,45,85,0.3); }
+
+  /* messages */
+  .messages {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 10px 0;
+    position: relative;
+  }
+  .messages-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .msg {
+    padding: 7px 18px;
+    line-height: 1.45;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: msg-in 0.3s ease forwards;
+    border-left: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .msg:hover { border-left-color: rgba(123,47,255,0.4); background: rgba(123,47,255,0.04); }
+  @keyframes msg-in {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg.fade-out { animation: msg-out 0.4s ease forwards; }
+  @keyframes msg-out { to { opacity: 0; max-height: 0; padding: 0 18px; } }
+
+  .msg-header { display: flex; align-items: baseline; gap: 6px; margin-bottom: 2px; flex-wrap: wrap; }
+  .msg-badges { display: flex; gap: 3px; align-items: center; }
+  .badge {
+    font-size: 9px; font-weight: 700; letter-spacing: 1px;
+    padding: 1px 5px; border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .badge-sub     { background: rgba(145,71,255,0.25); color: #9147FF; border: 1px solid rgba(145,71,255,0.35); }
+  .badge-mod     { background: rgba(0,173,89,0.2);   color: #00AD59;  border: 1px solid rgba(0,173,89,0.3); }
+  .badge-vip     { background: rgba(231,0,122,0.2);  color: #E7007A;  border: 1px solid rgba(231,0,122,0.3); }
+  .badge-broadcaster { background: rgba(255,45,85,0.2); color: #FF2D55; border: 1px solid rgba(255,45,85,0.35); }
+
+  .msg-user {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .msg-colon { color: rgba(255,255,255,0.2); font-size: 13px; }
+  .msg-text {
+    font-size: 15px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.82);
+    letter-spacing: 0.3px;
+    word-break: break-word;
+  }
+
+  /* emotes */
+  .emote { height: 22px; vertical-align: middle; margin: 0 2px; }
+
+  /* séparateur */
+  .msg-sep {
+    height: 1px;
+    margin: 0 18px;
+    background: rgba(255,255,255,0.03);
+  }
+
+  /* barre basse */
+  .footer {
+    padding: 8px 18px;
+    border-top: 1px solid rgba(123,47,255,0.12);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .footer-count {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 2px;
+  }
+  .footer-count span { color: rgba(123,47,255,0.7); }
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="top-accent"></div>
+  <div class="header">
+    <div class="header-dot"></div>
+    <span class="header-title">Chat Twitch</span>
+    <span class="header-channel">#darkjohn54</span>
+    <span class="status-badge connecting" id="status">Connexion...</span>
+  </div>
+  <div class="messages">
+    <div class="messages-inner" id="messages"></div>
+  </div>
+  <div class="footer">
+    <div class="footer-count"><span id="msg-count">0</span> messages</div>
+  </div>
+</div>
+
+<script>
+const CHANNEL = 'darkjohn54';
+const MAX_MESSAGES = 20;
+let msgCount = 0;
+let ws = null;
+
+// Palette de couleurs pour les utilisateurs sans couleur définie
+const DEFAULT_COLORS = [
+  '#FF4500','#FF69B4','#1E90FF','#00FF7F','#FFD700',
+  '#9147FF','#00F5FF','#FF6347','#7CFC00','#DA70D6'
+];
+const userColorCache = {};
+
+function getUserColor(username, twitchColor) {
+  if (twitchColor && twitchColor !== '') return twitchColor;
+  if (!userColorCache[username]) {
+    const idx = username.split('').reduce((a,c) => a + c.charCodeAt(0), 0) % DEFAULT_COLORS.length;
+    userColorCache[username] = DEFAULT_COLORS[idx];
+  }
+  return userColorCache[username];
+}
+
+function parseTags(tagStr) {
+  const tags = {};
+  if (!tagStr) return tags;
+  tagStr.split(';').forEach(pair => {
+    const [k, v] = pair.split('=');
+    tags[k] = v || '';
+  });
+  return tags;
+}
+
+function parseBadges(badgeStr) {
+  if (!badgeStr) return [];
+  return badgeStr.split(',').map(b => b.split('/')[0]);
+}
+
+function renderBadges(badges) {
+  return badges.map(b => {
+    if (b === 'broadcaster') return `<span class="badge badge-broadcaster">LIVE</span>`;
+    if (b === 'moderator')   return `<span class="badge badge-mod">MOD</span>`;
+    if (b === 'subscriber')  return `<span class="badge badge-sub">SUB</span>`;
+    if (b === 'vip')         return `<span class="badge badge-vip">VIP</span>`;
+    return '';
+  }).join('');
+}
+
+function renderEmotes(text, emotesTag) {
+  if (!emotesTag) return escapeHtml(text);
+  const replacements = [];
+  emotesTag.split('/').forEach(emote => {
+    const [id, positions] = emote.split(':');
+    positions.split(',').forEach(pos => {
+      const [start, end] = pos.split('-').map(Number);
+      replacements.push({ start, end, id });
+    });
+  });
+  if (!replacements.length) return escapeHtml(text);
+  replacements.sort((a,b) => a.start - b.start);
+  let result = '', last = 0;
+  replacements.forEach(({ start, end, id }) => {
+    result += escapeHtml(text.slice(last, start));
+    result += `<img class="emote" src="https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/1.0" alt="${escapeHtml(text.slice(start, end+1))}">`;
+    last = end + 1;
+  });
+  result += escapeHtml(text.slice(last));
+  return result;
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function addMessage(username, color, badges, text, emotesTag) {
+  const container = document.getElementById('messages');
+  const badgeHtml = renderBadges(badges);
+  const textHtml  = renderEmotes(text, emotesTag);
+
+  const msg = document.createElement('div');
+  msg.className = 'msg';
+  msg.innerHTML = `
+    <div class="msg-header">
+      ${badgeHtml ? `<div class="msg-badges">${badgeHtml}</div>` : ''}
+      <span class="msg-user" style="color:${color}">${escapeHtml(username)}</span>
+      <span class="msg-colon">·</span>
+    </div>
+    <div class="msg-text">${textHtml}</div>
+  `;
+
+  container.appendChild(msg);
+  // Ajouter séparateur
+  const sep = document.createElement('div');
+  sep.className = 'msg-sep';
+  container.appendChild(sep);
+
+  // Limiter le nombre de messages
+  const all = container.querySelectorAll('.msg');
+  if (all.length > MAX_MESSAGES) {
+    // Supprimer le plus vieux + son séparateur
+    const oldest = all[0];
+    const nextSep = oldest.nextElementSibling;
+    oldest.remove();
+    if (nextSep && nextSep.classList.contains('msg-sep')) nextSep.remove();
+  }
+
+  msgCount++;
+  document.getElementById('msg-count').textContent = msgCount;
+}
+
+function setStatus(text, cls) {
+  const el = document.getElementById('status');
+  el.textContent = text;
+  el.className = 'status-badge ' + cls;
+}
+
+function connect() {
+  setStatus('Connexion...', 'connecting');
+  ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+
+  ws.onopen = () => {
+    ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+    ws.send('NICK justinfan' + Math.floor(Math.random() * 80000 + 1000));
+    ws.send('JOIN #' + CHANNEL);
+  };
+
+  ws.onmessage = (e) => {
+    const lines = e.data.split('\r\n');
+    lines.forEach(line => {
+      if (!line) return;
+
+      // PING keepalive
+      if (line.startsWith('PING')) {
+        ws.send('PONG :tmi.twitch.tv');
+        return;
+      }
+
+      // Connexion confirmée
+      if (line.includes('366') || line.includes('JOIN')) {
+        setStatus('Connecté', 'connected');
+      }
+
+      // Parse message avec tags
+      const tagMatch = line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #\w+ :(.+)$/);
+      if (tagMatch) {
+        const tags    = parseTags(tagMatch[1]);
+        const username = tagMatch[2];
+        const text    = tagMatch[3];
+        const color   = getUserColor(username, tags['color']);
+        const badges  = parseBadges(tags['badges']);
+        const emotes  = tags['emotes'] || '';
+        addMessage(username, color, badges, text, emotes);
+        return;
+      }
+
+      // Fallback sans tags
+      const plainMatch = line.match(/:([^!]+)![^ ]+ PRIVMSG #\w+ :(.+)$/);
+      if (plainMatch) {
+        const username = plainMatch[1];
+        const text    = plainMatch[2];
+        const color   = getUserColor(username, '');
+        addMessage(username, color, [], text, '');
+      }
+    });
+  };
+
+  ws.onerror = () => setStatus('Erreur', 'error');
+  ws.onclose = () => {
+    setStatus('Reconnexion...', 'connecting');
+    setTimeout(connect, 3000);
+  };
+}
+
+connect();
+</script>
+</body>
+</html>

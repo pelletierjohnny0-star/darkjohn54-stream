@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Fin de Stream — DARKJOHN54</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    width: 1920px; height: 1080px;
+    overflow: hidden;
+    background: #080A0F;
+    font-family: 'Rajdhani', sans-serif;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── FOND ── */
+  .bg-grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(123,47,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(123,47,255,0.05) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .vignette {
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 20%, rgba(4,5,8,0.92) 100%);
+  }
+
+  /* ── COINS ── */
+  .corner { position:absolute; width:90px; height:90px; }
+  .corner-tl { top:28px; left:28px; border-top:2px solid rgba(123,47,255,0.45); border-left:2px solid rgba(123,47,255,0.45); }
+  .corner-tr { top:28px; right:28px; border-top:2px solid rgba(123,47,255,0.45); border-right:2px solid rgba(123,47,255,0.45); }
+  .corner-bl { bottom:28px; left:28px; border-bottom:2px solid rgba(123,47,255,0.45); border-left:2px solid rgba(123,47,255,0.45); }
+  .corner-br { bottom:28px; right:28px; border-bottom:2px solid rgba(123,47,255,0.45); border-right:2px solid rgba(123,47,255,0.45); }
+
+  /* ── ANNEAUX ── */
+  .ring {
+    position:absolute; border-radius:50%;
+    left:50%; top:50%;
+    transform: translate(-50%,-50%);
+    animation: ring-pulse 5s ease-in-out infinite;
+  }
+  .ring1 { width:800px; height:800px; border:1px solid rgba(123,47,255,0.1); }
+  .ring2 { width:600px; height:600px; border:1px solid rgba(0,245,255,0.07); animation-delay:1s; }
+  .ring3 { width:1000px; height:1000px; border:1px solid rgba(123,47,255,0.05); animation-delay:2s; }
+  @keyframes ring-pulse { 0%,100%{opacity:.4;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.015)} }
+
+  /* arc lent */
+  .arc {
+    position:absolute; left:50%; top:50%;
+    border-radius:50%; border:1.5px solid transparent;
+    animation: spin linear infinite;
+  }
+  .arc1 { width:700px; height:700px; border-top-color:rgba(123,47,255,0.25); border-right-color:rgba(123,47,255,0.08); animation-duration:20s; }
+  .arc2 { width:550px; height:550px; border-bottom-color:rgba(0,245,255,0.2); border-left-color:rgba(0,245,255,0.06); animation-duration:14s; animation-direction:reverse; }
+  @keyframes spin { from{transform:translate(-50%,-50%) rotate(0deg)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+
+  /* ── PARTICULES (douces, lentes) ── */
+  .particles { position:absolute; inset:0; pointer-events:none; }
+  .particle  { position:absolute; border-radius:50%; animation:float-p linear infinite; }
+  @keyframes float-p { 0%{transform:translateY(0) scale(1);opacity:.5} 100%{transform:translateY(-1200px) scale(0);opacity:0} }
+
+  /* ── LIGNE SCAN DOUCE ── */
+  .h-scan {
+    position:absolute; left:0; right:0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(0,245,255,0.08),transparent);
+    animation:h-scan 15s linear infinite;
+  }
+  @keyframes h-scan { 0%{top:0;opacity:0} 5%{opacity:1} 95%{opacity:1} 100%{top:1080px;opacity:0} }
+
+  /* ── ÉTOILES de fond ── */
+  .stars { position:absolute; inset:0; }
+  .star  { position:absolute; background:#fff; border-radius:50%; animation:twinkle ease-in-out infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.1} 50%{opacity:.5} }
+
+  /* ── CONTENU ── */
+  .content {
+    position:relative; z-index:10;
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center;
+  }
+
+  /* MERCI */
+  .merci-wrap { position:relative; margin-bottom:4px; }
+  .merci {
+    font-family:'Orbitron',monospace;
+    font-size:180px; font-weight:900;
+    line-height:1; letter-spacing:28px;
+    color:transparent;
+    -webkit-text-stroke:2px rgba(123,47,255,0.55);
+    text-transform:uppercase;
+    animation:merci-anim 4s ease-in-out infinite;
+  }
+  .merci-glow {
+    position:absolute; inset:0;
+    font-family:'Orbitron',monospace;
+    font-size:180px; font-weight:900;
+    line-height:1; letter-spacing:28px;
+    color:#7B2FFF;
+    text-transform:uppercase;
+    opacity:0.07;
+    filter:blur(12px);
+    animation:merci-anim 4s ease-in-out infinite;
+  }
+  @keyframes merci-anim {
+    0%,100% { -webkit-text-stroke-color:rgba(123,47,255,0.55); }
+    40%     { -webkit-text-stroke-color:rgba(123,47,255,0.9); }
+    50%     { -webkit-text-stroke-color:rgba(0,245,255,0.7); }
+    60%     { -webkit-text-stroke-color:rgba(123,47,255,0.9); }
+  }
+
+  /* SOUS-TITRE */
+  .end-label {
+    font-family:'Orbitron',monospace;
+    font-size:14px; letter-spacing:10px;
+    color:rgba(255,255,255,0.2);
+    text-transform:uppercase;
+    margin-bottom:22px;
+    display:flex; align-items:center; gap:22px;
+  }
+  .end-label::before,.end-label::after {
+    content:''; width:80px; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(123,47,255,0.4));
+  }
+  .end-label::after { background:linear-gradient(90deg,rgba(123,47,255,0.4),transparent); }
+
+  /* NOM */
+  .streamer-name {
+    font-family:'Orbitron',monospace;
+    font-size:56px; font-weight:900;
+    color:#fff; letter-spacing:8px;
+    text-shadow:0 0 50px rgba(123,47,255,0.9),0 0 100px rgba(123,47,255,0.3);
+    margin-bottom:8px;
+  }
+  .stream-tagline {
+    font-size:20px; font-weight:300;
+    letter-spacing:10px; color:rgba(255,255,255,0.3);
+    text-transform:uppercase; margin-bottom:44px;
+  }
+
+  /* STATS */
+  .stats-row {
+    display:flex; gap:2px;
+    margin-bottom:44px;
+  }
+  .stat-card {
+    background:rgba(123,47,255,0.08);
+    border:1px solid rgba(123,47,255,0.2);
+    padding:18px 36px;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .stat-card:first-child { border-radius:6px 0 0 6px; }
+  .stat-card:last-child  { border-radius:0 6px 6px 0; }
+  .stat-card.accent { background:rgba(0,245,255,0.06); border-color:rgba(0,245,255,0.2); }
+  .stat-val {
+    font-family:'Orbitron',monospace;
+    font-size:28px; font-weight:700; color:#fff;
+    letter-spacing:2px;
+  }
+  .stat-val.purple { color:#7B2FFF; text-shadow:0 0 16px rgba(123,47,255,0.6); }
+  .stat-val.cyan   { color:#00F5FF; text-shadow:0 0 16px rgba(0,245,255,0.5); }
+  .stat-lbl {
+    font-size:13px; font-weight:300;
+    letter-spacing:4px; color:rgba(255,255,255,0.28);
+    text-transform:uppercase;
+  }
+
+  /* SÉPARATEUR */
+  .sep {
+    display:flex; align-items:center; gap:20px;
+    margin-bottom:36px; width:560px;
+  }
+  .sep-line   { flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(123,47,255,0.35)); }
+  .sep-line.r { background:linear-gradient(90deg,rgba(123,47,255,0.35),transparent); }
+  .sep-dia    { width:8px; height:8px; background:#7B2FFF; transform:rotate(45deg); box-shadow:0 0 10px #7B2FFF; }
+
+  /* RÉSEAUX */
+  .cta-label {
+    font-family:'Orbitron',monospace;
+    font-size:12px; letter-spacing:5px;
+    color:rgba(255,255,255,0.18);
+    text-transform:uppercase; margin-bottom:20px;
+  }
+  .socials { display:flex; gap:28px; align-items:center; }
+  .social-pill {
+    display:flex; align-items:center; gap:12px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(123,47,255,0.2);
+    border-radius:30px; padding:10px 24px;
+    transition:all .3s;
+  }
+  .social-pill.twitch  { border-color:rgba(145,71,255,0.35); }
+  .social-pill.discord { border-color:rgba(88,101,242,0.35); }
+  .social-pill.yt      { border-color:rgba(255,64,64,0.3); }
+  .sicon { font-size:16px; font-weight:900; width:22px; text-align:center; }
+  .sicon.t { color:#9147FF; }
+  .sicon.d { color:#5865F2; }
+  .sicon.y { color:#FF4040; }
+  .shandle {
+    font-size:17px; font-weight:500;
+    color:rgba(255,255,255,0.55); letter-spacing:2px;
+  }
+
+  /* MESSAGE FINAL */
+  .bye-msg {
+    margin-top:34px;
+    font-size:17px; font-weight:300;
+    letter-spacing:6px; color:rgba(255,255,255,0.18);
+    text-transform:uppercase;
+  }
+  .bye-msg span { color:rgba(0,245,255,0.5); }
+
+  /* BARRES */
+  .bar-top    { position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,rgba(123,47,255,0.35) 50%,transparent); }
+  .bar-bottom { position:absolute; bottom:0; left:0; right:0; height:4px; background:linear-gradient(90deg,transparent,#7B2FFF 30%,#00F5FF 70%,transparent); animation:bar-p 3s ease-in-out infinite; }
+  @keyframes bar-p { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+  /* CONFETTIS / ÉCLATS */
+  .spark { position:absolute; pointer-events:none; animation:spark-anim linear infinite; }
+  @keyframes spark-anim {
+    0%   { opacity:0; transform:translateY(0) scale(0) rotate(0deg); }
+    10%  { opacity:1; }
+    90%  { opacity:.5; }
+    100% { opacity:0; transform:translateY(-600px) scale(1) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="vignette"></div>
+<div class="h-scan"></div>
+<div class="stars" id="stars"></div>
+
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+
+<div class="ring ring1"></div>
+<div class="ring ring2"></div>
+<div class="ring ring3"></div>
+<div class="arc arc1"></div>
+<div class="arc arc2"></div>
+<div class="particles" id="particles"></div>
+
+<div class="content">
+  <div class="end-label">Fin du stream</div>
+
+  <div class="merci-wrap">
+    <div class="merci-glow">MERCI</div>
+    <div class="merci">MERCI</div>
+  </div>
+
+  <div class="streamer-name">DARKJOHN54</div>
+  <div class="stream-tagline">À très bientôt pour un nouveau stream</div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-val purple" id="duration">00:00</span>
+      <span class="stat-lbl">Durée du stream</span>
+    </div>
+    <div class="stat-card accent">
+      <span class="stat-val cyan">❤</span>
+      <span class="stat-lbl">Merci à tous</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val purple">+1</span>
+      <span class="stat-lbl">Follow svp !</span>
+    </div>
+  </div>
+
+  <div class="sep">
+    <div class="sep-line"></div>
+    <div class="sep-dia"></div>
+    <div class="sep-line r"></div>
+  </div>
+
+  <div class="cta-label">Rejoins la communauté</div>
+
+  <div class="socials">
+    <div class="social-pill twitch">
+      <span class="sicon t">T</span>
+      <span class="shandle">darkjohn54</span>
+    </div>
+    <div class="social-pill discord">
+      <span class="sicon d">D</span>
+      <span class="shandle">darkjohn54</span>
+    </div>
+    <div class="social-pill yt">
+      <span class="sicon y">▶</span>
+      <span class="shandle">darkjohn54</span>
+    </div>
+  </div>
+
+  <div class="bye-msg">Stream terminé — <span>à très bientôt</span> !</div>
+</div>
+
+<div class="bar-top"></div>
+<div class="bar-bottom"></div>
+
+<script>
+  /* ── ÉTOILES FIXES ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = .5 + Math.random() * 1.5;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s;`;
+    starsEl.appendChild(s);
+  }
+
+  /* ── TIMER (durée du stream) ── */
+  let secs = 0;
+  setInterval(() => {
+    secs++;
+    const h = Math.floor(secs/3600);
+    const m = Math.floor((secs%3600)/60);
+    const s = secs%60;
+    document.getElementById('duration').textContent = h > 0
+      ? `${String(h).padStart(2,'0')}h${String(m).padStart(2,'0')}`
+      : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }, 1000);
+
+  /* ── PARTICULES ── */
+  const pc = document.getElementById('particles');
+  function spawnParticle() {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const colors = ['#7B2FFF','#00F5FF','rgba(123,47,255,0.5)','rgba(0,245,255,0.35)'];
+    const dur = 8 + Math.random() * 12, size = 1 + Math.random() * 3;
+    p.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*10}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${Math.random()*8}s;background:${colors[Math.floor(Math.random()*colors.length)]};`;
+    pc.appendChild(p);
+    setTimeout(() => p.remove(), (dur+8)*1000);
+  }
+  setInterval(spawnParticle, 700);
+  for (let i = 0; i < 28; i++) spawnParticle();
+
+  /* ── ÉCLATS / SPARKS ── */
+  function spawnSpark() {
+    const sp = document.createElement('div');
+    sp.className = 'spark';
+    const colors = ['#7B2FFF','#00F5FF','#fff','#9147FF','#FF2D55'];
+    const size = 3 + Math.random() * 6;
+    const dur  = 2 + Math.random() * 4;
+    const left = 20 + Math.random() * 60;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    sp.style.cssText = `
+      left:${left}%; bottom:${10+Math.random()*30}%;
+      width:${size}px; height:${size}px;
+      background:${color}; border-radius:${Math.random()>.5?'50%':'2px'};
+      animation-duration:${dur}s; animation-delay:${Math.random()*3}s;
+      box-shadow:0 0 6px ${color};
+    `;
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), (dur+3)*1000);
+  }
+  setInterval(spawnSpark, 300);
+  for (let i = 0; i < 15; i++) spawnSpark();
+</script>
+</body>
+</html>

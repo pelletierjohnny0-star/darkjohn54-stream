@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Sub Goal — DARKJOHN54</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  body { width:500px; background:transparent; font-family:'Rajdhani',sans-serif; }
+
+  .widget {
+    width:500px;
+    background:rgba(8,10,15,0.92);
+    border:1px solid rgba(123,47,255,0.35);
+    border-radius:10px; overflow:hidden; position:relative;
+  }
+  .top-accent {
+    height:3px;
+    background:linear-gradient(90deg,transparent,#7B2FFF 40%,#00F5FF 70%,transparent);
+    animation:bar-pulse 3s ease-in-out infinite;
+  }
+  @keyframes bar-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+  .inner { padding:18px 22px 20px; }
+
+  .header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .header-left { display:flex; align-items:center; gap:10px; }
+  .sub-icon {
+    width:32px; height:32px;
+    background:rgba(145,71,255,0.2); border:1px solid rgba(145,71,255,0.45);
+    border-radius:6px; display:flex; align-items:center; justify-content:center;
+    font-size:15px; color:#9147FF; animation:icon-pulse 2s ease-in-out infinite;
+  }
+  @keyframes icon-pulse{0%,100%{box-shadow:0 0 0 rgba(145,71,255,0)}50%{box-shadow:0 0 12px rgba(145,71,255,0.5)}}
+  .header-title { font-family:'Orbitron',monospace; font-size:11px; letter-spacing:3px; color:rgba(255,255,255,0.45); text-transform:uppercase; }
+  .header-channel { font-family:'Orbitron',monospace; font-size:12px; font-weight:700; color:#9147FF; letter-spacing:1px; }
+
+  .status-line { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .status-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .status-dot.connecting { background:#FF9F43; box-shadow:0 0 6px #FF9F43; animation:blink 1s ease-in-out infinite; }
+  .status-dot.connected  { background:#00D68F; box-shadow:0 0 6px #00D68F; }
+  .status-dot.error      { background:#FF2D55; box-shadow:0 0 6px #FF2D55; }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  .status-txt { font-family:'Orbitron',monospace; font-size:10px; letter-spacing:2px; color:rgba(255,255,255,0.3); text-transform:uppercase; }
+
+  .count-row { display:flex; align-items:baseline; justify-content:center; gap:8px; margin-bottom:16px; }
+  .count-current { font-family:'Orbitron',monospace; font-size:58px; font-weight:900; line-height:1; color:#fff; text-shadow:0 0 30px rgba(123,47,255,0.7); }
+  .count-sep { font-family:'Orbitron',monospace; font-size:24px; color:rgba(255,255,255,0.2); font-weight:300; margin-bottom:4px; }
+  .count-goal { font-family:'Orbitron',monospace; font-size:28px; font-weight:700; color:rgba(123,47,255,0.6); line-height:1; margin-bottom:4px; }
+  .count-label { font-size:13px; letter-spacing:4px; color:rgba(255,255,255,0.22); text-transform:uppercase; text-align:center; margin-bottom:16px; }
+
+  .progress-bg {
+    width:100%; height:14px; background:rgba(255,255,255,0.05);
+    border:1px solid rgba(123,47,255,0.2); border-radius:7px; overflow:hidden; position:relative;
+  }
+  .progress-fill {
+    height:100%; border-radius:7px;
+    background:linear-gradient(90deg,#7B2FFF,#a855f7 60%,#00F5FF);
+    transition:width 1.2s cubic-bezier(.4,0,.2,1);
+    position:relative; min-width:0; box-shadow:0 0 12px rgba(123,47,255,0.6);
+  }
+  .progress-fill::after {
+    content:''; position:absolute; top:0; left:-100%; right:0; bottom:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);
+    animation:shimmer 2.5s linear infinite;
+  }
+  @keyframes shimmer{from{left:-100%}to{left:200%}}
+  .progress-shine {
+    position:absolute; top:2px; left:2px; right:2px; height:4px; border-radius:3px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent); pointer-events:none;
+  }
+
+  .info-row { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+  .info-pct  { font-family:'Orbitron',monospace; font-size:13px; font-weight:700; color:#7B2FFF; letter-spacing:1px; }
+  .info-rest { font-size:13px; letter-spacing:2px; color:rgba(255,255,255,0.25); text-transform:uppercase; }
+  .info-rest span { color:rgba(0,245,255,0.6); font-weight:700; }
+
+  .milestones { display:flex; gap:6px; margin-top:14px; justify-content:center; flex-wrap:wrap; }
+  .milestone  { font-size:11px; letter-spacing:2px; padding:4px 12px; border-radius:12px; text-transform:uppercase; font-weight:500; }
+  .milestone.done   { background:rgba(123,47,255,0.2); border:1px solid rgba(123,47,255,0.5); color:rgba(123,47,255,0.9); }
+  .milestone.next   { background:rgba(0,245,255,0.08); border:1px solid rgba(0,245,255,0.35); color:rgba(0,245,255,0.7); animation:next-pulse 2s ease-in-out infinite; }
+  .milestone.locked { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); color:rgba(255,255,255,0.18); }
+  @keyframes next-pulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(0,245,255,0.25)}}
+
+  .bottom-accent { height:1px; background:linear-gradient(90deg,transparent,rgba(123,47,255,0.3),transparent); margin-top:14px; }
+
+  .sub-notif {
+    position:absolute; top:12px; right:12px;
+    background:rgba(123,47,255,0.25); border:1px solid rgba(123,47,255,0.6);
+    border-radius:6px; padding:6px 14px;
+    font-family:'Orbitron',monospace; font-size:11px; letter-spacing:2px; color:#fff;
+    white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .3s; z-index:20;
+  }
+  .sub-notif.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="top-accent"></div>
+  <div class="inner">
+    <div class="header">
+      <div class="header-left">
+        <div class="sub-icon">★</div>
+        <div>
+          <div class="header-title">Objectif d'abonnés</div>
+          <div class="header-channel">#darkjohn54</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-line">
+      <div class="status-dot connecting" id="sdot"></div>
+      <span class="status-txt" id="stxt">Connexion...</span>
+    </div>
+
+    <div class="count-row">
+      <div class="count-current" id="cur">0</div>
+      <div class="count-sep">/</div>
+      <div class="count-goal">500</div>
+    </div>
+    <div class="count-label">abonnés</div>
+
+    <div class="progress-bg">
+      <div class="progress-fill" id="bar" style="width:0%"></div>
+      <div class="progress-shine"></div>
+    </div>
+
+    <div class="info-row">
+      <span class="info-pct" id="pct">0%</span>
+      <span class="info-rest">encore <span id="rest">500</span> subs !</span>
+    </div>
+
+    <div class="milestones" id="milestones"></div>
+    <div class="bottom-accent"></div>
+  </div>
+  <div class="sub-notif" id="notif"></div>
+</div>
+
+<script>
+  const CHANNEL     = 'darkjohn54';
+  const CLIENT_ID   = 'gp762nuuoqcoxypju8c569th9wz7q5';
+  const TOKEN       = 'wj238ob4a8nvi2w8jroxgy6t8oho28';
+  const GOAL        = 500;
+
+  let current = 0, broadcasterId = '', ws = null;
+
+  async function init() {
+    try {
+      const uRes  = await fetch(`https://api.twitch.tv/helix/users?login=${CHANNEL}`, {
+        headers: { 'Client-ID': CLIENT_ID, 'Authorization': `Bearer ${TOKEN}` }
+      });
+      const uData = await uRes.json();
+      if (!uData.data?.[0]) throw new Error('Chaîne introuvable');
+      broadcasterId = uData.data[0].id;
+
+      const sRes  = await fetch(`https://api.twitch.tv/helix/subscriptions?broadcaster_id=${broadcasterId}&first=1`, {
+        headers: { 'Client-ID': CLIENT_ID, 'Authorization': `Bearer ${TOKEN}` }
+      });
+      const sData = await sRes.json();
+      if (sData.total !== undefined) current = Math.max(0, sData.total - 1);
+      update(false);
+      connectEventSub();
+    } catch(e) {
+      setStatus('error', 'Erreur : ' + e.message);
+    }
+  }
+
+  function connectEventSub() {
+    if (ws) ws.close();
+    ws = new WebSocket('wss://eventsub.wss.twitch.tv/ws');
+
+    ws.onmessage = async (e) => {
+      const msg  = JSON.parse(e.data);
+      const type = msg.metadata?.message_type;
+
+      if (type === 'session_welcome') {
+        const sid = msg.payload.session.id;
+        await subEvent('channel.subscribe',            '1', sid);
+        await subEvent('channel.subscription.gift',    '1', sid);
+        await subEvent('channel.subscription.message', '1', sid);
+        setStatus('connected', 'Connecté — en direct');
+      }
+
+      if (type === 'notification') {
+        const evType = msg.metadata.subscription_type;
+        const ev     = msg.payload.event;
+        if (evType === 'channel.subscribe' && !ev.is_gift) {
+          current++; update(true); showNotif(`+ 1 sub — ${ev.user_name} !`);
+        }
+        if (evType === 'channel.subscription.gift') {
+          const n = ev.total || 1;
+          current += n; update(true); showNotif(`+ ${n} gift sub${n>1?'s':''} !`);
+        }
+        if (evType === 'channel.subscription.message') {
+          showNotif(`Resub — ${ev.user_name} !`);
+        }
+      }
+    };
+
+    ws.onclose = () => { setStatus('connecting', 'Reconnexion...'); setTimeout(connectEventSub, 4000); };
+    ws.onerror = () => setStatus('error', 'Erreur WebSocket');
+  }
+
+  async function subEvent(type, version, sessionId) {
+    await fetch('https://api.twitch.tv/helix/eventsub/subscriptions', {
+      method: 'POST',
+      headers: { 'Client-ID': CLIENT_ID, 'Authorization': `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, version, condition: { broadcaster_user_id: broadcasterId }, transport: { method: 'websocket', session_id: sessionId } })
+    });
+  }
+
+  function setStatus(state, txt) {
+    document.getElementById('sdot').className = 'status-dot ' + state;
+    document.getElementById('stxt').textContent = txt;
+  }
+
+  function update(animate) {
+    const pct  = Math.min(Math.round((current / GOAL) * 100), 100);
+    const rest = Math.max(GOAL - current, 0);
+    if (animate) animateCount(parseInt(document.getElementById('cur').textContent)||0, current);
+    else document.getElementById('cur').textContent = current;
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('pct').textContent  = pct + '%';
+    document.getElementById('rest').textContent = rest;
+    const bar = document.getElementById('bar');
+    if (pct >= 100) { bar.style.background = 'linear-gradient(90deg,#7B2FFF,#00F5FF,#7B2FFF)'; bar.style.boxShadow = '0 0 20px rgba(0,245,255,0.7)'; }
+    else            { bar.style.background = 'linear-gradient(90deg,#7B2FFF,#a855f7 60%,#00F5FF)'; bar.style.boxShadow = '0 0 12px rgba(123,47,255,0.6)'; }
+    renderMilestones();
+    if (current >= GOAL) showNotif('🎉 OBJECTIF ATTEINT !');
+  }
+
+  function animateCount(from, to) {
+    const el = document.getElementById('cur'), steps = 20, diff = to - from;
+    if (!diff) { el.textContent = to; return; }
+    let i = 0;
+    const t = setInterval(() => { i++; el.textContent = Math.round(from + diff*(i/steps)); if(i>=steps){clearInterval(t);el.textContent=to;} }, 40);
+  }
+
+  function renderMilestones() {
+    const ms  = [125,250,375,500];
+    const box = document.getElementById('milestones');
+    box.innerHTML = '';
+    ms.forEach((m,i) => {
+      const el = document.createElement('div');
+      el.className = 'milestone';
+      if (current >= m) el.classList.add('done');
+      else if (i === ms.findIndex(x => current < x)) el.classList.add('next');
+      else el.classList.add('locked');
+      el.textContent = m + ' subs';
+      box.appendChild(el);
+    });
+  }
+
+  let notifTimer = null;
+  function showNotif(txt) {
+    const n = document.getElementById('notif');
+    n.textContent = txt; n.classList.add('show');
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(() => n.classList.remove('show'), 2500);
+  }
+
+  init();
+</script>
+</body>
+</html>
